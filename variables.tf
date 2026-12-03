@@ -36,6 +36,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.shared_image_galleries : (
+        (can(regex("^[A-Za-z0-9._]+$", v.name))) && (length(v.name) >= 1 && length(v.name) <= 80)
+      )
+    ])
+    error_message = "all of: can only contain alphanumeric, full stops and underscores; must be between 1 and 80 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_image_galleries : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -60,10 +68,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.shared_image_galleries : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_image_galleries : (
+        v.sharing == null || (contains(["Community", "Groups", "Private"], v.sharing.permission))
+      )
+    ])
+    error_message = "must be one of: Community, Groups, Private"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_image_galleries : (
         v.sharing == null || (v.sharing.community_gallery == null || (length(v.sharing.community_gallery.eula) > 0))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_image_galleries : (
+        v.sharing == null || (v.sharing.community_gallery == null || (can(regex("^[A-Za-z0-9]{5,16}$", v.sharing.community_gallery.prefix))))
+      )
+    ])
+    error_message = "must be 5 to 16 characters long, and can only contain alphanumeric"
   }
   validation {
     condition = alltrue([
@@ -89,6 +121,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
