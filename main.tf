@@ -22,5 +22,15 @@ resource "azurerm_shared_image_gallery" "shared_image_galleries" {
       permission = sharing.value.permission
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

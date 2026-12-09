@@ -15,6 +15,11 @@ Optional:
             - publisher_email (required)
             - publisher_uri (required)
         - permission (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -31,6 +36,12 @@ EOT
         publisher_uri   = string
       }))
       permission = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
