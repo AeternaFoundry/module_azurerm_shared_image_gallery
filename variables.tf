@@ -87,10 +87,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.shared_image_galleries : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_image_galleries : (
         v.sharing == null || (contains(["Community", "Groups", "Private"], v.sharing.permission))
       )
     ])
-    error_message = "must be one of: Community, Groups, Private"
+    error_message = "must be one of: \"Community\", \"Groups\", \"Private\""
   }
   validation {
     condition = alltrue([
@@ -132,6 +140,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
